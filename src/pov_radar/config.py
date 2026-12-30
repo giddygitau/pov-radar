@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from pov_radar.placement import Corner
 from pov_radar.ride import KMH_PER_MS, MAX_GAP, MAX_INTERPOLATED_GAP, MAX_SPEED, HeadingSmoothing
 from pov_radar.roads import MINIMAP_REACH
-from pov_radar.style import THEMED, Look, Style
+from pov_radar.style import THEMED, Look, MinimapShape, Style
 from pov_radar.video import Encoding
 
 DEFAULT_PATH = Path("config.yaml")
@@ -67,6 +67,8 @@ class MinimapConfig(Placed):
     corner: Corner = "bottom-right"
     reach: float = Field(default=MINIMAP_REACH, gt=0)
     """Metres from the Current position to the Minimap's top edge: its zoom."""
+    shape: MinimapShape = "circle"
+    """`circle`, or a wider `rectangle` that shows more of the roads to either side."""
 
 
 class OverviewConfig(Placed):

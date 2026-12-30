@@ -62,6 +62,9 @@ Look = Literal["route", "map"]
 """How the Overview is drawn: `route`, just the Route and its dot over the footage; `map`, over the Road network on
 a dark surface in a rounded rectangle."""
 
+MinimapShape = Literal["circle", "rectangle"]
+"""The Minimap's outline: a `circle`, or a wider `rectangle` with rounded corners that shows more to either side."""
+
 
 ThemeName = Literal["cyan", "amber", "magenta", "lime", "violet"]
 """A Theme: a named Accent with a Completed route colour to suit it."""
@@ -137,12 +140,17 @@ class Style(BaseModel):
     """On the Minimap; the Overview scales it by `Style.overview_line_scale` and `Style.overview_route_scale`."""
 
     minimap_diameter: Size = 0.24
-    """The Minimap's diameter."""
+    """The Minimap's diameter, as a circle."""
+    minimap_rectangle: tuple[Size, Size] = (0.356, 0.2)
+    """The Minimap's width and height, as a rectangle: 16:9, a fifth of a 16:9 frame's width."""
+    minimap_corner: Proportion = 0.07
+    """The rectangular Minimap's corner radius, as a fraction of its height."""
     minimap_bias: Proportion = 0.22
-    """How far below the Minimap's centre the marker sits, as a fraction of its radius, so more of the map shows
-    ahead than behind; the top edge is the Minimap's reach from the marker."""
+    """How far below the Minimap's centre the marker sits, as a fraction of its radius (a rectangle's half-height), so
+    more of the map shows ahead than behind; the top edge is the Minimap's reach from the marker."""
     minimap_fade: Proportion = 0.78
-    """Fraction of the Minimap's radius beyond which the map fades out towards the edge."""
+    """Fraction of the Minimap's radius beyond which the map fades out towards the edge; a rectangle fades over the
+    same width of band inside each of its edges."""
     minimap_glow_blur: Size = 0.004
     """How far the Upcoming route's glow spreads on the Minimap."""
     minimap_arrow: Size = 0.022

@@ -303,7 +303,10 @@ RENDERERS: dict[str, Renderer] = {
         Overview(ride, height, config.style, credit=config.attribution == "burn_in", look=config.overview.look),
         config.overview,
     ),
-    "minimap": lambda ride, height, config: (Minimap(ride, height, config.style, config.minimap.reach), config.minimap),
+    "minimap": lambda ride, height, config: (
+        Minimap(ride, height, config.style, config.minimap.reach, config.minimap.shape),
+        config.minimap,
+    ),
 }
 
 

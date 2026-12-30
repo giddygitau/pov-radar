@@ -130,6 +130,29 @@ def assert_points_up(image: np.ndarray) -> None:
     assert width[CURRENT[0] - 12] < width[CURRENT[0] + 8], "narrow at the tip, wide at the back"
 
 
+def test_a_rectangular_minimap_is_wider_and_shows_roads_off_to_the_side(request: pytest.FixtureRequest) -> None:
+    # A mid road runs north 280 m east of the route: beyond the reach, so off a circle's edge, but within the
+    # rectangle's wider sides.
+    beside = roads(NORTH, [("major", [(0.004, -1.0), (0.004, 1.0)]), ("mid", [(0.28, -1.0), (0.28, 1.0)])])
+    minimap = Minimap(NORTH, FRAME_HEIGHT, shape="rectangle")
+
+    image = minimap.frames(beside)(NORTH.at(50.0))
+
+    assert image.shape == (216, 384, 4), "16:9, 20% of a 1920×1080 frame's width"
+    assert image[0, 0, 3] == image[-1, -1, 3] == 0, "the rounded corners are transparent"
+    current = (round(108 * 1.22), 192)
+    white = np.argwhere((image[:, :, :3] > 240).all(axis=2) & (image[:, :, 3] > 240))
+    assert white[:, 1].mean() == pytest.approx(192, abs=1.0), "the arrow is centred across"
+    assert current[0] - white[:, 0].min() > 1.2 * (white[:, 0].max() - current[0]), "and points up"
+    column = image[:, current[1]]
+    assert is_upcoming(column[current[0] - 40]) and is_upcoming(column[30]), "the Upcoming route runs north, up"
+    assert is_completed(column[current[0] + 40]), "the Completed route runs south, down"
+    side = round(192 + 280 * 108 * 1.22 / 250)
+    brightness = image[current[0], :, :3].astype(int).sum(axis=1)
+    assert brightness[side] > brightness[side - 15] + 150, "the road to the side is drawn"
+    assert_matches_golden(image, "minimap-rectangle", request)
+
+
 def test_the_reach_zooms_the_minimap() -> None:
     # A mid road crosses 100 m ahead; with 125 m rather than 250 m to the top edge, it is twice as far up.
     crossing = roads(NORTH, [("mid", [(-1.0, 0.1), (1.0, 0.1)])])
